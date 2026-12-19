@@ -12,7 +12,7 @@
 - 工具审批、等待用户回答、计划审阅由客户端 pendingInteractions 上报；Host 等 1.5 秒仍存在才提醒，不受阈值限制，一次请求只提醒一次。开启「连续确认只响一次」（默认）时，同一会话的待确认按确认串合并：安静一段时间后出现的第一条待确认会响一声并生成一条系统通知，同一串里的后续待确认仍会生成提醒（进入「刚刚提示」），但静音，并复用该串的 attentionBurstId 更新同一条系统通知（同一个 Notification tag），通过递增的 attentionBurstCount 显示「本串第 N 次确认」，不新建通知横幅。只要仍有待确认就一直算同一串；最后一次看到待确认后，超过 attentionOnceSec（默认 60，10–600 秒）没有新的待确认，确认串才结束。因「正在查看该会话时不响」被压掉的请求不占用这一声。该状态按会话独立，不影响成功、失败提示音。
 - 同一会话只保留最新一条提醒。800 ms 内的结果合并成一批，只播放最高优先级的声音（需要你处理 > 运行失败 > 成功完成），系统通知会列出这一批的全部会话。
 - 系统通知的分组：成功、失败，以及关闭「连续确认只响一次」时的 attention 提醒按 batchId 合并；属于确认串的 attention 提醒按 attentionBurstId 独立成组，不与别的批次混在一起。同一串内复用 Notification tag，所以后续确认替换并更新原通知，而不是叠加新通知。
-- "正在查看该会话时不响"开启时：客户端每 1.5 秒上报可见性，并带上可见且聚焦的 main view 会话 id；Host 用 8 秒 TTL 的 presence 记录判断。进入该会话时，旧的提醒会按 DSH 的已读逻辑移除。
+- 客户端每 1.5 秒上报可见性、可见且聚焦的 main view 会话，以及在该会话中最近一次可信的 pointerdown 或 keydown 时间；Host 用 8 秒 TTL 的 presence 保存。提醒所在批次 flush 后，若它的生效时间（createdAt、batchedAt、restoredAt 的最大值）早于该会话的最近操作时间或 viewedSince，就自动已读。稍后打开会话仍会清掉旧提醒；如果提醒出现时会话已经在看，则只有实际点击或按键后才会清除。自动已读只移除任务铃自己的提醒，不会处理 DSH 的待确认。
 - 关闭总开关或小于阈值：不生成提醒也不播放声音。总开关关闭期间的审批静默忽略，重新开启不会补响。
 
 ## 设置（设置 → 任务铃）
@@ -41,7 +41,7 @@
 
 Host 通过 ctx.connection.fetch.register 注册 exact 路由 /api/taskbell。客户端不维护另一套数据源，使用以下操作：
 
-- report: clientId、viewVisible、viewedSessionId、pending=[]；返回最新 state。state 包含 config、alerts、platform、supportsSound、instanceId；attention 类型的提醒还带 attentionBurstId 与 attentionBurstCount。
+- report: clientId、viewVisible、viewedSessionId、lastInteractionAt、pending=[]；返回最新 state。state 包含 config、alerts、platform、supportsSound、instanceId；attention 类型的提醒还带 attentionBurstId 与 attentionBurstCount。
 - read id：标记单条已读。clear：清空当前 alert，并返回 undoId 与 undoExpiresAt。undo undoId：恢复刚清掉的 alert（带 restoredAt）。preview sound：试听系统提示音。
 
 请求按发送序号记录，只接受序号不早于已应用 state 的响应，防止并发 in-flight 报告覆盖清空或已读后的新状态。

@@ -42,7 +42,7 @@ The screenshots show a few non-default values so every control is visible. Taskb
 
 ## After a ring
 
-The **Just rang** card at the top of the sidebar shows what happened and, for a timed result, how long it ran. Click an item to open its session. Seeing a session clears its reminders; **Clear all** clears the list and offers **Undo** for 3 seconds. The affected session rows briefly carry **Just finished**, **Failed**, or **Needs you**.
+The **Just rang** card at the top of the sidebar shows what happened and, for a timed result, how long it ran. Click an item to open its session. Opening or returning to a session clears its older reminders; if an alert appears while the session is already open, a real click or keystroke in the window clears it. Leaving the window open and focused without a click or keystroke does not clear it. Only that session's reminder disappears; **Clear all** clears the list and offers **Undo** for 3 seconds. The affected session rows briefly carry **Just finished**, **Failed**, or **Needs you**.
 
 If you allowed system notifications, Taskbell sends a silent notification you can click to open the session. The first alert in a confirmation burst sends one notification; later confirmations update that same notification. Taskbell does not change DSH's own unread or pending-interaction indicators.
 

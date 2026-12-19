@@ -404,12 +404,17 @@ export function apply(ctx, config) {
     const now = Date.now();
     for (const p of presence.values()) {
       if (now - p.updatedAt > PRESENCE_TTL_MS || !p.viewVisible || !p.viewedSessionId || !p.viewedSince) continue;
+      const readAt = Math.max(p.viewedSince, p.lastInteractionAt || 0);
       for (const [id, a] of alerts) {
-        // An alert created (or explicitly restored) while the user was already
-        // watching this session must stay available in the just-notified list.
-        // Entering the session later (or returning to it) is what counts as read.
-        const effectiveAt = Math.max(a.createdAt || 0, a.restoredAt || 0);
-        if (a.sessionId === p.viewedSessionId && effectiveAt < p.viewedSince) {
+        if (a.sessionId !== p.viewedSessionId) continue;
+        // Wait for the batch to be flushed before auto-reading: until then the
+        // alert has not been delivered and no sound has played yet.
+        if (!a.batchId) continue;
+        const effectiveAt = Math.max(a.createdAt || 0, a.batchedAt || 0, a.restoredAt || 0);
+        // An alert created while the user was already watching this session
+        // waits for a real interaction. Entering the session later is still a
+        // read via viewedSince. No interaction, no auto-read.
+        if (effectiveAt < readAt) {
           alerts.delete(id); changed = true;
           if (pendingBatch) pendingBatch.ids = pendingBatch.ids.filter((x) => x !== id);
         }
@@ -426,15 +431,21 @@ export function apply(ctx, config) {
     const viewVisible = body.viewVisible === true;
     const viewedSessionId = text(body.viewedSessionId) ? text(body.viewedSessionId).slice(0, 300) : null;
     let viewedSince = null;
+    let lastInteractionAt = 0;
     if (viewVisible && viewedSessionId) {
       const continuous = previous && now - previous.updatedAt <= PRESENCE_TTL_MS && previous.viewVisible && previous.viewedSessionId === viewedSessionId && previous.viewedSince;
       viewedSince = continuous ? previous.viewedSince : now;
+      const rawInteractionAt = body.lastInteractionAt;
+      if (typeof rawInteractionAt === 'number' && Number.isFinite(rawInteractionAt) && rawInteractionAt > 0) {
+        lastInteractionAt = Math.min(now, Math.floor(rawInteractionAt));
+      }
     }
     presence.set(clientId, {
       updatedAt: now,
       viewVisible,
       viewedSessionId,
       viewedSince,
+      lastInteractionAt,
       pending,
     });
     reconcileAttention();

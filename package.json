@@ -12,6 +12,9 @@
   "bugs": {
     "url": "https://github.com/ChenXu0214/dsh-taskbell/issues"
   },
+  "scripts": {
+    "test": "node test/autoread.test.mjs"
+  },
   "engines": {
     "dsh": "^0.3.0-rc.2"
   },
