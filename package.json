@@ -1,0 +1,61 @@
+{
+  "name": "dsh-taskbell",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Rings when a long task finishes or needs your attention, with a Just rang sidebar list and optional silent system notifications.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ChenXu0214/dsh-taskbell.git"
+  },
+  "homepage": "https://github.com/ChenXu0214/dsh-taskbell#readme",
+  "bugs": {
+    "url": "https://github.com/ChenXu0214/dsh-taskbell/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "screenshots.json"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "taskbell",
+    "notification",
+    "timer"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-session-status",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  }
+}

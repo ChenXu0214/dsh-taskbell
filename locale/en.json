@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Taskbell",
+    "description": "Rings when a long task finishes or needs your attention. Set the threshold, sounds and silent system notifications in Settings → Taskbell; sound playback is macOS-only for now.",
+    "detail": "docs/DETAIL.md"
+  }
+}

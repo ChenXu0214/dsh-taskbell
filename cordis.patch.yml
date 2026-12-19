@@ -1,0 +1,4 @@
+# Taskbell: Host timing/sound service plus a small Client UI bundle.
+- insert:
+    - id: taskbell
+      name: dsh-taskbell

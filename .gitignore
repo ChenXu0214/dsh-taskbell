@@ -1,0 +1,5 @@
+# Local build and release scratch files
+node_modules/
+*.tgz
+.DS_Store
+.npmrc
